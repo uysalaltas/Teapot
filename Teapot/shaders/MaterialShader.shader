@@ -277,7 +277,7 @@ vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir, int
             break;
         }
     }
-    return (ambient + ((1.0f - shadow) * diffuse) + ((1.0f - shadow) * specular)) * fs_in.Color;
+    return (((1.0f - shadow) * diffuse) + ((1.0f - shadow) * specular)) * fs_in.Color;
 }
 
 // calculates shadow

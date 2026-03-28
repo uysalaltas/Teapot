@@ -67,11 +67,11 @@ endif
 OBJECTS := \
 	$(OBJDIR)/ImGuiBuild.o \
 	$(OBJDIR)/Light.o \
-	$(OBJDIR)/DebugModel.o \
 	$(OBJDIR)/DebugModelHandler.o \
 	$(OBJDIR)/Model.o \
 	$(OBJDIR)/ModelHandler.o \
 	$(OBJDIR)/ModelManager.o \
+	$(OBJDIR)/EventBus.o \
 	$(OBJDIR)/FrameBuffer.o \
 	$(OBJDIR)/IndexBuffer.o \
 	$(OBJDIR)/Renderer.o \
@@ -162,9 +162,6 @@ $(OBJDIR)/ImGuiBuild.o: ImGuiBuild.cpp
 $(OBJDIR)/Light.o: src/Light/Light.cpp
 	@echo $(notdir $<)
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
-$(OBJDIR)/DebugModel.o: src/Models/DebugModel/DebugModel.cpp
-	@echo $(notdir $<)
-	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/DebugModelHandler.o: src/Models/DebugModel/DebugModelHandler.cpp
 	@echo $(notdir $<)
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
@@ -175,6 +172,9 @@ $(OBJDIR)/ModelHandler.o: src/Models/Model/ModelHandler.cpp
 	@echo $(notdir $<)
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/ModelManager.o: src/Models/ModelManager.cpp
+	@echo $(notdir $<)
+	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
+$(OBJDIR)/EventBus.o: src/Observer/EventBus.cpp
 	@echo $(notdir $<)
 	$(SILENT) $(CXX) $(ALL_CXXFLAGS) $(FORCE_INCLUDE) -o "$@" -MF "$(@:%.o=%.d)" -c "$<"
 $(OBJDIR)/FrameBuffer.o: src/Renderer/FrameBuffer.cpp
