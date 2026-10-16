@@ -39,7 +39,7 @@ namespace Teapot
 
 	bool SceneContext::CreateCamera()
 	{
-		mp_camera = std::make_unique<Teapot::Camera>(m_cameraPos, m_cameraCenter, m_cameraUp, mp_window->GetWidthRef(), mp_window->GetHeightRef());
+		mp_camera = std::make_unique<Teapot::Camera>(m_cameraPos, m_cameraCenter, m_cameraUp, mp_window->GetWidth(), mp_window->GetHeigth());
 		if (mp_camera) return true;
 		return false;
 	}

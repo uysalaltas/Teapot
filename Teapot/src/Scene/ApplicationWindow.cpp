@@ -1,6 +1,8 @@
 #include "ApplicationWindow.h"
 #include "SceneContext.h"
 
+#include <algorithm>
+
 namespace Teapot
 {
     static bool s_GLFWInitialized = false;
@@ -9,6 +11,7 @@ namespace Teapot
         m_windowData(props)
     {
         Init();
+        m_EvGizmoSettings.Subscribe([this](const GizmoSettingsData& data) { m_gizmoSettings = data; });
     }
 
     ApplicationWindow::~ApplicationWindow()
@@ -33,6 +36,9 @@ namespace Teapot
         m_window = glfwCreateWindow((int)m_windowData.Width, (int)m_windowData.Height, m_windowData.Title.c_str(), nullptr, nullptr);
         glfwMakeContextCurrent(m_window);
         glfwSetWindowUserPointer(m_window, &m_windowData);
+
+        // GLFW takes a plain function, so no captures; a temporary event publishes on the shared channel
+        glfwSetWindowCloseCallback(m_window, [](GLFWwindow*) { EvWindowClose{}.Publish({}); });
 
         if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
         {
@@ -102,10 +108,14 @@ namespace Teapot
 
         ImGui::Begin("Scene");
         {
-            float width = ImGui::GetContentRegionAvail().x;
-            float height = ImGui::GetContentRegionAvail().y;
-            m_windowData.Height = static_cast<int>(height);
-            m_windowData.Width = static_cast<int>(width);
+            const auto width = static_cast<unsigned int>(std::max(ImGui::GetContentRegionAvail().x, 0.0f));
+            const auto height = static_cast<unsigned int>(std::max(ImGui::GetContentRegionAvail().y, 0.0f));
+            if (width != m_windowData.Width || height != m_windowData.Height)
+            {
+                m_windowData.Width = width;
+                m_windowData.Height = height;
+                m_EvViewportResized.Publish({ .width = width, .height = height });
+            }
             ImGui::BeginChild("GameRender");
             ImGui::Image(
                 (ImTextureID)sceneBuffer->GetFrameTexture(),
@@ -148,14 +158,14 @@ namespace Teapot
     void ApplicationWindow::RenderGizmo()
     {
         auto selected = ModelManager::GetSelectedModel();
-        if (Teapot::SceneContext::Get().IsGizmoActive() && selected)
+        if (m_gizmoSettings.active && selected)
         {
             ImGuizmo::SetDrawlist();
             ImGuizmo::SetRect(ImGui::GetWindowPos().x, ImGui::GetWindowPos().y, static_cast<float>(m_windowData.Width), static_cast<float>(m_windowData.Height));
             ImGuizmo::Manipulate(
                 glm::value_ptr(Teapot::SceneContext::Get().GetCamera().GetViewMatrix()),
                 glm::value_ptr(Teapot::SceneContext::Get().GetCamera().GetProjMatrix()),
-                static_cast<ImGuizmo::OPERATION>(static_cast<ImGuizmo::OPERATION>(m_EvSelectedGizmo.data.selectedGizmo)),
+                m_gizmoSettings.operation,
                 ImGuizmo::MODE::WORLD,
                 glm::value_ptr(ModelManager::GetSelectedModel()->objModel),
                 nullptr,

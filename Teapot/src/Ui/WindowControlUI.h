@@ -8,7 +8,7 @@
 #include "Scene/SceneContext.h"
 #include "ShapeGenerator/ShapeFactory.h"
 #include "Models/ModelHandlerInterface.h"
-#include "Scene/Events/EvSelectedGizmo.h"
+#include "Scene/Events/EvGizmoSettings.h"
 
 #include <ImGuizmo.h>
 
@@ -19,7 +19,7 @@ namespace Teapot
     public:
         WindowControlUI() = default;
 
-        inline void ActivateGizmos(const bool activate) const { Teapot::SceneContext::Get().IsGizmoActive() = activate; }
+        inline void ActivateGizmos(const bool activate) { m_gizmoActive = activate; PublishGizmoSettings(); }
         inline void UIBegin(const char* sectionName) const { ImGui::Begin(sectionName, nullptr, 0); }
         inline void UIEnd() const { ImGui::End(); }
         inline void UICreateButton(const std::string& buttonName, const std::function<void()>& callback) const
@@ -39,7 +39,10 @@ namespace Teapot
             std::shared_ptr<Teapot::ModelHandlerInterface> handler,
             const Shapes::ShapeObjects& selectedType,
             const glm::vec3& shapeColor) const;
+        void PublishGizmoSettings() const;
 
-        Teapot::EvSelectedGizmo m_EvSelectedGizmo;
+        bool m_gizmoActive{ false };
+        int m_selectedGizmo{ ImGuizmo::OPERATION::TRANSLATE };
+        Teapot::EvGizmoSettings m_EvGizmoSettings;
     };
 }

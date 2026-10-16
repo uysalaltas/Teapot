@@ -9,6 +9,7 @@
 
 #include "Teapot/Input.h"
 #include "Teapot/KeyMacros.h"
+#include "Scene/Events/EvViewportResized.h"
 
 
 namespace Teapot
@@ -17,7 +18,7 @@ namespace Teapot
     {
     public:
 
-        Camera(const glm::vec3& eye, const glm::vec3& lookat, const glm::vec3& upVector, unsigned int& width, unsigned int& height)
+        Camera(const glm::vec3& eye, const glm::vec3& lookat, const glm::vec3& upVector, unsigned int width, unsigned int height)
             : m_eye(eye)
             , m_lookAt(lookat)
             , m_upVector(upVector)
@@ -25,6 +26,14 @@ namespace Teapot
             , m_height(height)
         {
             UpdateViewMatrix();
+            UpdateProjMatrix();
+
+            m_EvViewportResized.Subscribe([this](const ViewportResizedData& data)
+            {
+                m_width = data.width;
+                m_height = data.height;
+                UpdateProjMatrix();
+            });
         }
 
         glm::mat4x4& GetViewMatrix() { return m_viewMatrix; }
@@ -127,6 +136,7 @@ namespace Teapot
         void SetFOV(float fov)
         {
             m_fov = fov;
+            UpdateProjMatrix();
         }
 
         void SetFreeCameraMovementSpeed(float cameraSpeed)
@@ -164,8 +174,8 @@ namespace Teapot
         glm::vec3 m_eye{};                // Camera position in 3D
         glm::vec3 m_lookAt{};             // Point that the camera is looking at
         glm::vec3 m_upVector{};           // Orientation of the camera
-        unsigned int& m_width;
-        unsigned int& m_height;
+        unsigned int m_width;
+        unsigned int m_height;
         float m_fov = 45;
         float m_yaw = 0.0f;
         float m_pitch = 0.0f;
@@ -175,6 +185,8 @@ namespace Teapot
         bool m_firstMouseClick;
         bool m_firstRightMouseClick;
         glm::vec2 m_lastMousePosRightClick{0.0};
+
+        Teapot::EvViewportResized m_EvViewportResized;
 
     private:
         void ArcBallCamera(float deltaX, float deltaY)

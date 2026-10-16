@@ -11,6 +11,7 @@
 #include "ModelReader.h"
 #include "Models/Model/ModelHandler.h"
 #include "Models/DebugModel/DebugModelHandler.h"
+#include "Scene/Events/EvWindowClose.h"
 
 namespace Teapot 
 {
@@ -42,6 +43,7 @@ namespace Teapot
 
 
 		bool m_running = true;
+		Teapot::EvWindowClose m_EvWindowClose;
 		static Application* s_Instance;
 	};
 }

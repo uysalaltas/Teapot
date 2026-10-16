@@ -1,72 +1,86 @@
 #pragma once
 
-#include "EventBus.h"
-#include <any>
-#include <concepts>
-#include <string>
-#include <utility>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <type_traits>
+#include <vector>
 
 namespace Teapot
 {
-    class Event : public EventBus
+    // One lock for the whole bus. Recursive so a callback may publish, subscribe or destroy
+    // an event on the same thread; a single lock means two threads can never deadlock
+    // each other through events. Never destroyed: events can die during static destruction.
+    inline std::recursive_mutex& EventMutex()
     {
+        static auto* mutex = new std::recursive_mutex();
+        return *mutex;
+    }
+
+    // Base class for all events. Define an event as a data struct plus a one-line class:
+    //
+    //     struct WindowCloseData {};
+    //     class EvWindowClose : public Event<WindowCloseData> {};
+    //
+    // Rules:
+    // - All instances of Event<TData> share one channel. Publish() on any instance calls every
+    //   callback subscribed through any instance, immediately, on the calling thread.
+    // - An instance's callbacks are removed in its destructor. After the destructor returns,
+    //   they never run again, on any thread.
+    // - Declare an event member after the members its callbacks use, so it unsubscribes first.
+    // - Each event needs its own data struct, because the struct type identifies the event.
+    template <typename TData>
+    class Event
+    {
+        static_assert(std::is_class_v<TData>, "Event data must be a struct; its type identifies the event.");
+
     public:
-        explicit Event(std::string eventName)
-            : m_eventName(std::move(eventName))
-        {
-            Provide(m_eventName);
-        }
+        using Data = TData;
+        using Callback = std::function<void(const TData&)>;
 
-        ~Event() override
-        {
-            if (m_subscriptionId != 0)
-                Unsubscribe(m_subscriptionId);
-        }
+        Event() = default;
+        Event(const Event&) = delete;             // callbacks are tied to this instance
+        Event& operator=(const Event&) = delete;
 
-        virtual void Notify() = 0;
-
-    protected:
-        template <typename T>
-        void Bind(T& target)
+        ~Event()
         {
-            if (m_subscriptionId != 0)
+            std::scoped_lock lock(EventMutex());
+            auto& subscribers = Subscribers();
+            for (const auto& subscriber : subscribers)
             {
-                Unsubscribe(m_subscriptionId);
+                // A Publish further up this thread's stack may still hold it; this stops it running.
+                if (subscriber->owner == this) { subscriber->owner = nullptr; }
             }
-
-            m_subscriptionId = Subscribe([&target](const std::any& payload)
-            {
-                if (const auto* data = std::any_cast<T>(&payload))
-                    target = *data;
-            });
+            std::erase_if(subscribers, [](const auto& subscriber) { return subscriber->owner == nullptr; });
         }
 
-        // Returns true if event is published, false if skipped
-        template <typename T>
-        bool Publish(const T& payload, bool onlyIfChanged = true)
+        void Subscribe(Callback callback)
         {
-            if (onlyIfChanged && m_hasLastPayload)
-            {
-                if (const auto* last = std::any_cast<T>(&m_lastPayload))
-                {
-                    if constexpr (requires (const T& a, const T& b) { { a == b } -> std::convertible_to<bool>; })
-                    {
-                        if (*last == payload) { return false; }
-                    }
-                }
-            }
+            std::scoped_lock lock(EventMutex());
+            Subscribers().push_back(std::make_shared<Subscriber>(Subscriber{ this, std::move(callback) }));
+        }
 
-            SendEvent(m_eventName, payload);
-            m_lastPayload = payload;
-            m_hasLastPayload = true;
-            return true;
+        void Publish(const TData& data) const
+        {
+            std::scoped_lock lock(EventMutex());
+            const auto subscribers = Subscribers(); // copy: callbacks may subscribe or unsubscribe meanwhile
+            for (const auto& subscriber : subscribers)
+            {
+                if (subscriber->owner) { subscriber->callback(data); }
+            }
         }
 
     private:
-        std::string m_eventName;
-        std::size_t m_subscriptionId{ 0 };
+        struct Subscriber
+        {
+            const Event* owner;
+            Callback callback;
+        };
 
-        std::any m_lastPayload{};
-        bool m_hasLastPayload{ false };
+        static std::vector<std::shared_ptr<Subscriber>>& Subscribers()
+        {
+            static auto* subscribers = new std::vector<std::shared_ptr<Subscriber>>(); // never destroyed, see EventMutex
+            return *subscribers;
+        }
     };
 }

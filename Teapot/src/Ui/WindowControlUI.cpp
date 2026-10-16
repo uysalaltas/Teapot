@@ -7,20 +7,13 @@ namespace Teapot
         ImGui::Dummy(ImVec2(0.0f, 10.0f));
 
         ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f / ImGui::GetIO().Framerate, ImGui::GetIO().Framerate);
-        ImGui::Checkbox("Activate Gizmo", &Teapot::SceneContext::Get().IsGizmoActive());
+        bool changed = ImGui::Checkbox("Activate Gizmo", &m_gizmoActive);
 
-        int selected = m_EvSelectedGizmo.data.selectedGizmo;
-        bool changed = false;
+        changed |= ImGui::RadioButton("Translate", &m_selectedGizmo, ImGuizmo::OPERATION::TRANSLATE); ImGui::SameLine();
+        changed |= ImGui::RadioButton("Scale"    , &m_selectedGizmo, ImGuizmo::OPERATION::SCALE);     ImGui::SameLine();
+        changed |= ImGui::RadioButton("Rotate"   , &m_selectedGizmo, ImGuizmo::OPERATION::ROTATE);
 
-        changed |= ImGui::RadioButton("Translate", &selected, ImGuizmo::OPERATION::TRANSLATE); ImGui::SameLine();
-        changed |= ImGui::RadioButton("Scale"    , &selected, ImGuizmo::OPERATION::SCALE);     ImGui::SameLine();
-        changed |= ImGui::RadioButton("Rotate"   , &selected, ImGuizmo::OPERATION::ROTATE);
-
-        m_EvSelectedGizmo.Notify();
-        if (changed)
-        {
-            m_EvSelectedGizmo.data.selectedGizmo = selected;
-        }
+        if (changed) { PublishGizmoSettings(); }
 
         if (Teapot::ModelManager::GetModelVectorSize() == 0) { return; }
 
@@ -41,6 +34,14 @@ namespace Teapot
         ImGui::InputFloat3("Object Rotation", &Teapot::ModelManager::GetSelectedModel()->objRotation[0]);
 
         if (ImGui::Button("Manipulate Object")) { Teapot::ModelManager::GetSelectedModel()->Manipulate(); }
+    }
+
+    void WindowControlUI::PublishGizmoSettings() const
+    {
+        m_EvGizmoSettings.Publish({
+            .active = m_gizmoActive,
+            .operation = static_cast<ImGuizmo::OPERATION>(m_selectedGizmo)
+        });
     }
 
     void WindowControlUI::UIFocusToObject() const

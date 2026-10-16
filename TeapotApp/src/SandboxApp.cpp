@@ -29,7 +29,6 @@ public:
 
 	void OnUpdate() override
 	{
-		GetCamera().UpdateProjMatrix();
 		GetCamera().ActivateArcballCamera();
 		GetCamera().ActivatePanCamera();
 		GetCamera().ActivateZoomCamera();
@@ -70,5 +69,4 @@ int main()
 	auto s = std::make_unique<Sandbox>(windowProps);
 	s->GetWindow().GetWidth();
 	s->Run();
-	s->OnUpdate();
 }

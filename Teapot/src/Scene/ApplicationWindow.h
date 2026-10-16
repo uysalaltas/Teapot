@@ -13,7 +13,9 @@
 #include "Renderer/FrameBuffer.h"
 #include "Models/ModelManager.h"
 
-#include "Scene/Events/EvSelectedGizmo.h"
+#include "Scene/Events/EvGizmoSettings.h"
+#include "Scene/Events/EvWindowClose.h"
+#include "Scene/Events/EvViewportResized.h"
 
 namespace Teapot
 {
@@ -33,8 +35,6 @@ namespace Teapot
 
         inline unsigned int GetWidth() const override  { return m_windowData.Width; }
         inline unsigned int GetHeigth() const override { return m_windowData.Height; }
-        inline unsigned int& GetWidthRef() override    { return m_windowData.Width; }
-        inline unsigned int& GetHeightRef() override   { return m_windowData.Height; }
 
     private:
         void Init();
@@ -43,7 +43,9 @@ namespace Teapot
         GLFWwindow* m_window;
         WindowProps& m_windowData;
 
-        Teapot::EvSelectedGizmo m_EvSelectedGizmo;
+        GizmoSettingsData m_gizmoSettings{};
+        Teapot::EvGizmoSettings m_EvGizmoSettings;
+        Teapot::EvViewportResized m_EvViewportResized;
 
         void DecomposeMtx(const glm::mat4& m, glm::vec3& pos, glm::vec3& rot, glm::vec3& scale) const;
     };
