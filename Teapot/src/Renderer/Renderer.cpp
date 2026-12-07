@@ -71,9 +71,9 @@ namespace Teapot
 		}
 	}
 
-	void Renderer::PushTexture(const Texture& texture)
+	void Renderer::PushTexture(Texture&& texture)
 	{
-		mv_textures.push_back(texture);
+		mv_textures.push_back(std::move(texture));
 	}
 
 }

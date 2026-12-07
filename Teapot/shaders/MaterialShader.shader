@@ -50,12 +50,12 @@ struct Material {
 };
 
 struct DirLight {
-    vec3 position;
     vec3 direction;
 
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
+    int shadowIndex;
 };
 
 struct PointLight {
@@ -83,6 +83,7 @@ struct SpotLight {
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
+    int shadowIndex;
 };
 
 #define NR_LIGHTS 4
@@ -110,9 +111,9 @@ uniform Material material;
 uniform ShadowMaps shadowMaps;
 
 // function prototypes
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, int index);
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
 vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
-vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir, int index);
+vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
 float ShadowCalculation(sampler2D shadowMap, vec4 fragPosLightSpace, vec3 lightDir);
 
 void main()
@@ -121,14 +122,11 @@ void main()
     vec3 norm = normalize(fs_in.Normal);
     vec3 viewDir = normalize(camPos - fs_in.FragPos);
 
-    int lightIndex = 0;
-
     // phase 1: directional lighting
     vec3 result = vec3(0.0, 0.0, 0.0);
     for (int i = 0; i < directionalLightCount; i++)
     {
-        result += CalcDirLight(dirLights[i], norm, viewDir, lightIndex);
-        lightIndex++;
+        result += CalcDirLight(dirLights[i], norm, viewDir);
     }
 
     // phase 2: point lights
@@ -140,18 +138,17 @@ void main()
     // phase 3: spot light
     for (int i = 0; i < spotLightCount; i++)
     {
-        result += CalcSpotLight(spotLights[i], norm, fs_in.FragPos, viewDir, lightIndex);
-        lightIndex++;
+        result += CalcSpotLight(spotLights[i], norm, fs_in.FragPos, viewDir);
     }
 
     FragColor = vec4(result, 1.0);
 }
 
 // calculates the color when using a directional light.
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, int index)
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir)
 {
-    //vec3 lightDir = normalize(-light.direction);
-    vec3 lightDir = normalize(light.position - fs_in.FragPos);
+    // Parallel rays: the direction towards the light is the same for every fragment.
+    vec3 lightDir = normalize(-light.direction);
     // diffuse shading
     float diff = max(dot(normal, lightDir), 0.0);
     // specular shading
@@ -179,7 +176,7 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir, int index)
     float shadow = 0.0;
     if (activateShadow == 1)
     {
-        switch (index) {
+        switch (light.shadowIndex) {
         case 0:
             shadow = ShadowCalculation(shadowMaps.map0, fs_in.CrntPosLightSpace[0], lightDir);
             break;
@@ -228,7 +225,7 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
 }
 
 // calculates the color when using a spot light.
-vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir, int index)
+vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
 {
     vec3 lightDir = normalize(light.position - fragPos);
     // diffuse shading
@@ -268,7 +265,7 @@ vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir, int
     float shadow = 0.0;
     if (activateShadow == 1)
     {
-        switch (index) {
+        switch (light.shadowIndex) {
         case 0:
             shadow = ShadowCalculation(shadowMaps.map0, fs_in.CrntPosLightSpace[0], lightDir);
             break;

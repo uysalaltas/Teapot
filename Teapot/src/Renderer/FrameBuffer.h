@@ -11,6 +11,8 @@ namespace Teapot
 	public:
 		FrameBuffer(int width, int height);
 		~FrameBuffer();
+		FrameBuffer(const FrameBuffer&) = delete;
+		FrameBuffer& operator=(const FrameBuffer&) = delete;
 		unsigned int GetFrameTexture() const;
 		void RescaleFrameBuffer(int width, int height);
 		void Bind() const;

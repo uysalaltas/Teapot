@@ -36,11 +36,11 @@ namespace Teapot
 
     void Model::LoadTextureToModel(const std::string& textureType, const std::string& texturePath, int unit) const
     {
-        Teapot::Texture texture(texturePath.c_str(), textureType, unit);
-        for(const auto& mesh : meshes)
+        // Each mesh owns its own texture object. One texture shared by all meshes needs a single owner (F-04).
+        for (const auto& mesh : meshes)
         {
-            mesh->PushTexture(texture);
-		}
+            mesh->PushTexture(Teapot::Texture(texturePath.c_str(), textureType, unit));
+        }
     }
 
     void Model::LoadModel(const std::string& modelPath)

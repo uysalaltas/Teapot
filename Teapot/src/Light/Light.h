@@ -12,11 +12,11 @@ namespace Teapot
 {
 	struct DirectionalLight
 	{
-		glm::vec3 position { 0.0f, 0.0f, 5.0f };
 		glm::vec3 direction{ 0.5f, -0.4f, -0.4f };
 		glm::vec3 ambient  { 0.3f };
 		glm::vec3 diffuse  { 0.3f };
 		glm::vec3 specular { 0.1f };
+		int shadowIndex{ -1 }; // position in Light's shadow list, set when the light is created
 	};
 
 	struct PointLight
@@ -42,6 +42,7 @@ namespace Teapot
 		float quadratic  { 0.032f };
 		float cutOff     { glm::cos(glm::radians(12.5f)) };
 		float outerCutOff{ glm::cos(glm::radians(15.0f)) };
+		int shadowIndex{ -1 }; // position in Light's shadow list, set when the light is created
 	};
 
 	class Light
@@ -54,7 +55,9 @@ namespace Teapot
 		inline void ActivateShadow(bool activateShadow) { m_activateShadow = activateShadow;  }
 		inline bool IsShadowActive() const { return m_activateShadow; }
 
-		inline const std::vector<std::unique_ptr<Shadow>>& GetShadows() const { return mv_shadows; };
+		inline const std::vector<Teapot::DirectionalLight>& GetDirectionalLights() const { return mv_directionalLights; }
+		inline const std::vector<Teapot::SpotLight>& GetSpotLights() const { return mv_spotLights; }
+		inline Shadow& GetShadow(int shadowIndex) { return *mv_shadows[shadowIndex]; }
 
 		void CreateDirectionalLight(const DirectionalLight& directionalLight);
 		void CreateSpotLight(const SpotLight& spotLight);

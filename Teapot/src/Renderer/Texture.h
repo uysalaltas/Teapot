@@ -19,6 +19,11 @@ namespace Teapot
 
 		Texture(const char* filepath, const std::string& texType, GLuint unitType);
 		~Texture() { glDeleteTextures(1, &ID); };
+		// One owner per GL texture: copying is forbidden, moving hands the id over.
+		Texture(const Texture&) = delete;
+		Texture& operator=(const Texture&) = delete;
+		Texture(Texture&& other) noexcept;
+		Texture& operator=(Texture&& other) noexcept;
 
 		void TexUnit(Shader& shader) const;
 		void Bind() const;

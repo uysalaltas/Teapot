@@ -25,6 +25,8 @@ namespace Teapot
 	public:
 		explicit VertexBuffer(const std::vector<Vertex>& vertices);
 		~VertexBuffer();
+		VertexBuffer(const VertexBuffer&) = delete;
+		VertexBuffer& operator=(const VertexBuffer&) = delete;
 
 		void BufferDataModification(std::vector<Vertex>& vertices) const;
 		void Bind() const;

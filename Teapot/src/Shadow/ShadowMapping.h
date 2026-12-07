@@ -12,11 +12,13 @@ namespace Teapot
 	{
 	public:
 		ShadowMapping();
-		~ShadowMapping() = default;
+		~ShadowMapping();
+		ShadowMapping(const ShadowMapping&) = delete;
+		ShadowMapping& operator=(const ShadowMapping&) = delete;
 
 		inline unsigned int GetShadowMapTexture() const { return depthMapTexture; }
 		void RenderShadow(Shader& shader, const glm::mat4& lightSpaceMatrix) const;
-		void BindTexture() const;
+		void BindTexture(unsigned int textureUnit) const;
 		void UnbindFrameBuffer() const;
 		void DebugShadow(const Shader& shader);
 

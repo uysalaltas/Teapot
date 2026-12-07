@@ -1,4 +1,5 @@
 #include"Texture.h"
+#include "TextureUnits.h"
 #include <iostream>
 #include <algorithm>
 
@@ -9,6 +10,9 @@ namespace Teapot
 		, path(filepath)
 		, unit(unitType)
 	{
+		if (unit >= TextureUnits::MaterialCount)
+			throw std::out_of_range("Material textures must use texture units 0 to 3");
+
 		std::ranges::replace(path.begin(), path.end(), '\\', '/');
 		std::cout << "Path Adress: " << path << " Texture Type: " << type << std::endl;
 
@@ -46,6 +50,31 @@ namespace Teapot
 			std::cout << "Texture failed to load at path: " << path << std::endl;
 			stbi_image_free(bytes);
 		}
+	}
+
+	// The new object takes the id and the old one is left with 0, which glDeleteTextures ignores,
+	// so exactly one destructor deletes the texture. std::vector relies on this when it grows.
+	Texture::Texture(Texture&& other) noexcept
+		: ID(other.ID)
+		, type(std::move(other.type))
+		, path(std::move(other.path))
+		, unit(other.unit)
+	{
+		other.ID = 0;
+	}
+
+	Texture& Texture::operator=(Texture&& other) noexcept
+	{
+		if (this != &other)
+		{
+			glDeleteTextures(1, &ID); // release the texture this object owned before taking the other's
+			ID = other.ID;
+			type = std::move(other.type);
+			path = std::move(other.path);
+			unit = other.unit;
+			other.ID = 0;
+		}
+		return *this;
 	}
 
 	void Texture::TexUnit(Shader& shader) const

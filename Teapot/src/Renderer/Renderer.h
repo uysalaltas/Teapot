@@ -22,7 +22,7 @@ namespace Teapot
 		void Clear() const;
 		void DrawShape(uint8_t renderType) const;
 		void DrawTriangle(Teapot::Shader& shader) const;
-		void PushTexture(const Texture& texture);
+		void PushTexture(Texture&& texture);
 
 	private:
 		std::vector<Teapot::Vertex> mv_vertices;

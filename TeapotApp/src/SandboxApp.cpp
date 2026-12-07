@@ -9,7 +9,7 @@ public:
 	{
 		CreateModelsFromXML("TeapotApp/Objects.xml");
 
-		dirLight.position  = glm::vec3(3.0f, 5.0f, 5.0f);
+		dirLight.direction = glm::normalize(glm::vec3(-3.0f, -5.0f, -5.0f)); // shines from (3, 5, 5) towards the origin
 		spotLight.position = glm::vec3(0.0f, 3.0f, 0.0f);
 		spotLight.ambient  = glm::vec3(0.15f);
 

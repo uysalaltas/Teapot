@@ -15,6 +15,8 @@ namespace Teapot
 		Teapot::Light light;
 	
 	private:
+		void DrawShadowCasters();
+
 		Teapot::Shader m_shaderDepthBasic{ SHADERPATH + "BasicDepth.shader" };
 		Teapot::Shader m_shader{ SHADERPATH + "MaterialShader.shader" };
 	};
