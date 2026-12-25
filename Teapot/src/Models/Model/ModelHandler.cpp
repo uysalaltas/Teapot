@@ -38,7 +38,8 @@ namespace Teapot
 		for (const auto& model : *models)
 		{
 			m_shaderDepthBasic.SetUniformMat4f("model", model->objModel);
-			model->Draw(m_shaderDepthBasic);
+			for (const auto& mesh : model->meshes)
+				mesh->DrawGeometry();
 		}
 	}
 
@@ -49,7 +50,6 @@ namespace Teapot
 		for (const auto& model : *models)
 		{
 			m_shader.SetUniformMat4f("model", model->objModel);
-			m_shader.SetUniform1i("hasTexture", model->hasTexture);
 			model->Draw(m_shader);
 		}
 	}

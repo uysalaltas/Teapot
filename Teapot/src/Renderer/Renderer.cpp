@@ -6,12 +6,23 @@ namespace Teapot
 	Renderer::Renderer(
 		std::vector<Teapot::Vertex>&& vertices, 
 		std::vector<GLuint>&& indices, 
-		std::vector<Teapot::Texture>&& textures
+		std::vector<Teapot::Texture>&& textures,
+		const glm::vec3& baseColor
 	)
 		: mv_vertices(std::move(vertices))
 		, mv_indices(std::move(indices))
 		, mv_textures(std::move(textures))
+		, m_baseColor(baseColor)
 	{
+		for (const auto& texture : mv_textures)
+		{
+			if (texture.type == "material.diffuse" && texture.IsLoaded())
+			{
+				m_hasDiffuseMap = true;
+				break;
+			}
+		}
+
 		m_va.Bind();
 
 		mp_vb = std::make_unique<Teapot::VertexBuffer>(mv_vertices);
@@ -53,27 +64,39 @@ namespace Teapot
 
 	void Renderer::DrawTriangle(Teapot::Shader& shader) const
 	{
-		//shader.Bind();
-		m_va.Bind();
+		shader.SetUniformVec3f("material.baseColor", m_baseColor);
+		shader.SetUniform1i("material.hasDiffuseMap", m_hasDiffuseMap);
 
 		for (const auto& texture : mv_textures)
 		{
+			if (!texture.IsLoaded())
+				continue;
+
 			texture.Bind();
 			texture.TexUnit(shader);
 		}
 
-		//vb->BufferDataModification(vertices);
-		glDrawElements(GL_TRIANGLES, (GLsizei)mv_indices.size(), GL_UNSIGNED_INT, nullptr);
+		DrawGeometry();
 
 		for (const auto& texture : mv_textures)
 		{
-			texture.Unbind();
+			if (texture.IsLoaded())
+				texture.Unbind();
 		}
+	}
+
+	void Renderer::DrawGeometry() const
+	{
+		m_va.Bind();
+		glDrawElements(GL_TRIANGLES, (GLsizei)mv_indices.size(), GL_UNSIGNED_INT, nullptr);
 	}
 
 	void Renderer::PushTexture(Texture&& texture)
 	{
 		mv_textures.push_back(std::move(texture));
+		const auto& added = mv_textures.back();
+		if (added.type == "material.diffuse" && added.IsLoaded())
+			m_hasDiffuseMap = true;
 	}
 
 }

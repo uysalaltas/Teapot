@@ -16,8 +16,6 @@ namespace Teapot
 		std::ranges::replace(path.begin(), path.end(), '\\', '/');
 		std::cout << "Path Adress: " << path << " Texture Type: " << type << std::endl;
 
-		glGenTextures(1, &ID);
-
 		int width{};
 		int height{};
 		int nrComponents{};
@@ -26,6 +24,7 @@ namespace Teapot
 		unsigned char* bytes = stbi_load(path.c_str(), &width, &height, &nrComponents, 0);
 		if (bytes)
 		{
+			glGenTextures(1, &ID);
 			GLenum format{};
 			if (nrComponents == 1)
 				format = GL_RED;

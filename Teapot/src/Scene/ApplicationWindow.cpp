@@ -1,7 +1,7 @@
 #include "ApplicationWindow.h"
 #include "SceneContext.h"
 
-#include <algorithm>
+#include <cstdint>
 
 namespace Teapot
 {
@@ -103,30 +103,34 @@ namespace Teapot
 
     void ApplicationWindow::OnLastUpdate()
     {
-        //sceneBuffer->Unbind();
-        //glClear(GL_COLOR_BUFFER_BIT);
-
-        ImGui::Begin("Scene");
+        if (ImGui::Begin("Scene"))
         {
-            const auto width = static_cast<unsigned int>(std::max(ImGui::GetContentRegionAvail().x, 0.0f));
-            const auto height = static_cast<unsigned int>(std::max(ImGui::GetContentRegionAvail().y, 0.0f));
-            if (width != m_windowData.Width || height != m_windowData.Height)
+            const ImVec2 available = ImGui::GetContentRegionAvail();
+            if (available.x >= 1.0f && available.y >= 1.0f)
             {
-                m_windowData.Width = width;
-                m_windowData.Height = height;
-                m_EvViewportResized.Publish({ .width = width, .height = height });
-            }
-            ImGui::BeginChild("GameRender");
-            ImGui::Image(
-                (ImTextureID)sceneBuffer->GetFrameTexture(),
-                ImGui::GetContentRegionAvail(),
-                ImVec2(0, 1),
-                ImVec2(1, 0)
-            );
+                const auto width = static_cast<unsigned int>(available.x);
+                const auto height = static_cast<unsigned int>(available.y);
+                if (width != m_windowData.Width || height != m_windowData.Height)
+                {
+                    m_windowData.Width = width;
+                    m_windowData.Height = height;
+                    m_EvViewportResized.Publish({ .width = width, .height = height });
+                }
 
-            RenderGizmo();
+                if (ImGui::BeginChild("GameRender"))
+                {
+                    const auto texture = static_cast<std::uintptr_t>(sceneBuffer->GetFrameTexture());
+                    ImGui::Image(
+                        reinterpret_cast<ImTextureID>(texture),
+                        ImGui::GetContentRegionAvail(),
+                        ImVec2(0, 1),
+                        ImVec2(1, 0)
+                    );
+                    RenderGizmo();
+                }
+                ImGui::EndChild();
+            }
         }
-        ImGui::EndChild();
         ImGui::End();
 
         ImGui::Render();
@@ -138,6 +142,7 @@ namespace Teapot
 
     void ApplicationWindow::UpdateViewport()
     {
+        sceneBuffer->RescaleFrameBuffer(m_windowData.Width, m_windowData.Height);
         glViewport(0, 0, m_windowData.Width, m_windowData.Height);
         glClearColor
         (
@@ -147,7 +152,6 @@ namespace Teapot
             m_windowData.BackgroundColor.w
         );
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        sceneBuffer->RescaleFrameBuffer(m_windowData.Width, m_windowData.Height);
     }
 
     void ApplicationWindow::RenderSceneOnImGuiWindow()

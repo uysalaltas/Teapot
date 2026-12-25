@@ -64,7 +64,6 @@ namespace Teapot
             return;
         }
         m_directory = modelPath.substr(0, modelPath.find_last_of('/'));
-        hasTexture = true;
 
         ProcessNode(scene->mRootNode, scene);
     }
@@ -149,9 +148,14 @@ namespace Teapot
         }
 
         const aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
+        aiColor3D diffuseColor;
+        if (material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuseColor) != AI_SUCCESS)
+            diffuseColor = aiColor3D(1.0f, 1.0f, 1.0f);
         LoadMaterialTextures(textures, material, aiTextureType_DIFFUSE, "material.diffuse");
 
-        return std::make_unique<Teapot::Renderer>(std::move(vertices), std::move(indices), std::move(textures));
+        return std::make_unique<Teapot::Renderer>(
+            std::move(vertices), std::move(indices), std::move(textures),
+            glm::vec3(diffuseColor.r, diffuseColor.g, diffuseColor.b));
     }
 
     void Model::LoadMaterialTextures(
@@ -166,7 +170,6 @@ namespace Teapot
             aiString str;
             mat->GetTexture(type, i, &str);
             bool skip = false;
-			hasTexture = true;
 
             for (const auto& textureLoaded : textures)
             {

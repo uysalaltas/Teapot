@@ -2,7 +2,7 @@
 
 > **Reviewed** on 2026-10-11, branch `development/UA/TEA-20` at commit `7c257a6` plus the staged TEA-20 changes.
 >
-> **Progress:** M0 Stabilise is in progress. [Fix first](#fix-first) steps 1 to 4 are done; step 5 is next.
+> **Progress:** M0 Stabilise is in progress. [Fix first](#fix-first) steps 1 to 5 are done; step 6 is next.
 
 **Legend** · Severity: 🔴 High · 🟠 Medium · 🟡 Low · Status: ✅ Done · ◐ Partly done · 🧪 Verified by running
 
@@ -10,6 +10,7 @@
 
 1. [Summary](#1-summary)
    - [Fix first](#fix-first)
+   - [Notion tracking](#notion-tracking)
    - [What is already in good shape](#what-is-already-in-good-shape)
 2. [How to read this](#2-how-to-read-this)
 3. [Audit, feature by feature](#3-audit-feature-by-feature)
@@ -81,17 +82,40 @@ An issue can carry several tags, so the tag counts add up to more than 58.
 
 These are small, and each one either produces wrong output today or is undefined behaviour one step away from normal use.
 
-| Order | Issue | Why first | Status |
-|---|---|---|---|
-| 1 | [SHW-03](#shw-03), [LGT-01](#lgt-01) | The default scene's spot light casts no shadow, and the directional light is not directional. | ✅ Done 2026-10-16 |
-| 2 | [SHW-01](#shw-01) | Adding a second light of the same type reads freed memory. | ✅ Done 2026-10-16 |
-| 3 | [REN-01](#ren-01) | Copies of GL objects delete the object their original still uses. | ✅ Done 2026-10-17 |
-| 4 | [SHW-02](#shw-02) | Shadows break once enough textures are loaded. | ✅ Done 2026-12-07 · also fixes SHW-04 |
-| 5 | [MDL-01](#mdl-01) | Imported meshes without a texture render black. | Next |
-| 6 | [SHP-01](#shp-01) | Saving and reloading changes the size of spheres and cylinders. | |
-| 7 | [CAM-01](#cam-01), [CAM-02](#cam-02) | The camera reacts to UI input, and its speed depends on frame rate. | |
-| 8 | [APP-01](#app-01) | Start-up failures are swallowed and end in a crash without a message. | |
-| 9 | [BLD-01](#bld-01) | Assimp headers and library come from different versions. | |
+| Order | Issue | Why first | Implementation status | Notion |
+|---|---|---|---|---|
+| 1 | [SHW-03](#shw-03), [LGT-01](#lgt-01) | The default scene's spot light casts no shadow, and the directional light is not directional. | ✅ Done 2026-10-16 | [TEA-20] |
+| 2 | [SHW-01](#shw-01) | Adding a second light of the same type reads freed memory. | ✅ Done 2026-10-16 | [TEA-20] |
+| 3 | [REN-01](#ren-01) | Copies of GL objects delete the object their original still uses. | ✅ Done 2026-10-17 | [TEA-20] |
+| 4 | [SHW-02](#shw-02) | Shadows break once enough textures are loaded. | ✅ Done 2026-12-07 · also fixes SHW-04 | [TEA-20] |
+| 5 | [MDL-01](#mdl-01) | Imported meshes without a texture render black. | ✅ Done 2026-12-08 | [TEA-20] |
+| 6 | [SHP-01](#shp-01) | Saving and reloading changes the size of spheres and cylinders. | Next | [TEA-21] |
+| 7 | [CAM-01](#cam-01), [CAM-02](#cam-02) | The camera reacts to UI input, and its speed depends on frame rate. | Open | [TEA-24] for CAM-01 · CAM-02 in draft |
+| 8 | [APP-01](#app-01) | Start-up failures are swallowed and end in a crash without a message. | Open | [TEA-22] |
+| 9 | [BLD-01](#bld-01) | Assimp headers and library come from different versions. | Open | [TEA-23] for Linux · Windows in draft |
+
+### Notion tracking
+
+The [Tasks board] holds the work selected for tracking. Use Notion's automatic `TEA-…` ID in branches, commits and PRs. Keep audit IDs and feature IDs in the card description so one card can reference several related items. Notion tags describe the type of work, and priority is set for the scope of each card.
+
+A card covers the scope described here. Related work outside that scope and roadmap items with no card link remain in the draft. The implementation status in this document and the workflow status in Notion are tracked independently.
+
+| Notion card | Scope tracked in Notion | Related work still in draft |
+|---|---|---|
+| [TEA-20] · Add observer events and stabilize rendering | Observer foundation ([EVT-01](#evt-01), [F-02](#f-02)), light and shadow fixes ([LGT-01](#lgt-01), [SHW-01](#shw-01)–[SHW-04](#shw-04), part of [F-24](#f-24)), GL ownership ([REN-01](#ren-01), part of [F-04](#f-04)), imported mesh materials ([MDL-01](#mdl-01), part of [F-08](#f-08)), and Scene viewport resizing (part of [REN-04](#ren-04)). Linux Debug editor verification is complete. | Asset manager in [F-04](#f-04), anti-aliasing in [F-23](#f-23), and remaining work in [F-24](#f-24). |
+| [TEA-21] · Preserve primitive sizes when saving and loading scenes | Sphere and cylinder size round trips and fallback for older XML ([SHP-01](#shp-01), shared by [F-09](#f-09) and [F-35](#f-35)). | Remaining scene format and primitive changes in [F-09](#f-09) and [F-35](#f-35). |
+| [TEA-22] · Stop cleanly when engine startup fails | Startup failure handling ([APP-01](#app-01)), context checks from [F-00](#f-00), and the startup diagnostic from [F-03](#f-03). | OpenGL version changes in [F-00](#f-00) and the general logger, assertions and GL debug callback in [F-03](#f-03). |
+| [TEA-23] · Use matching Assimp headers and library on Linux | Linux Assimp dependency pairing from [BLD-01](#bld-01) and [F-11](#f-11). | Windows Assimp packaging and other [F-11](#f-11) cleanup. |
+| [TEA-24] · Route camera input through the Scene viewport | [CAM-01](#cam-01) and the viewport input routing in [EVT-01](#evt-01), [F-02](#f-02) and [F-12](#f-12). The dispatch decision in [EVT-02](#evt-02) is relevant to this work. | Frame-rate independence ([CAM-02](#cam-02), [F-01](#f-01)) and the rest of the input and camera roadmap. |
+| [TEA-4] · Add custom materials for each object in the scene | Per-object material properties from [F-08](#f-08) and editable tint ([MDL-07](#mdl-07)). | Other rendering work in [F-08](#f-08), including light-panel controls ([LGT-04](#lgt-04)). |
+
+[Tasks board]: https://app.notion.com/p/1f4448130cbb40b994ada23fb8a450a6
+[TEA-4]: https://app.notion.com/p/270116aa5d01414985fe1891d89a91f0
+[TEA-20]: https://app.notion.com/p/33155d74876e80f79883d57a1703468f
+[TEA-21]: https://app.notion.com/p/44255d74876e81cca756c3514b937962
+[TEA-22]: https://app.notion.com/p/44255d74876e8186abe5c2688a734f8f
+[TEA-23]: https://app.notion.com/p/44255d74876e81319d9ef7b7b29d7f27
+[TEA-24]: https://app.notion.com/p/44255d74876e81fea7ddf9f62dddcbac
 
 ### What is already in good shape
 
@@ -105,7 +129,7 @@ These are small, and each one either produces wrong output today or is undefined
 
 ## 2. How to read this
 
-**IDs.** Issues are `AREA-NN`. Features are `F-NN`.
+**IDs.** Issues are `AREA-NN`. Features are `F-NN`. The [Notion tracking table](#notion-tracking) maps selected work to `TEA-…` cards.
 
 | Prefix | Area |
 |---|---|
@@ -158,6 +182,10 @@ These are small, and each one either produces wrong output today or is undefined
 
 M0 step 4 was checked on 2026-12-07 with a Debug build and a stand-alone harness using the production light/shadow code and shaders in a surfaceless EGL OpenGL 4.5 context. The harness supplied a camera fixture in place of the window-dependent scene setup. It checked texture ids above `GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS`, both light creation orders, two independent light collections, two lights of the same type, sampler and matrix uniforms, actual texture bindings, capacity guards and the shadow toggle, with no GL errors. This verifies bindings and shader compilation/linking; visual output in the full editor has not been checked.
 
+M0 step 5 was checked on 2026-12-08 with a Debug build and a stand-alone surfaceless EGL OpenGL 4.5 harness using the production importer, mesh renderer and shaders. A generated OBJ/MTL fixture contained colored, textured, missing-texture and black materials. Pixel readback checked per-mesh color and texture multiplication under directional, point and spot lighting in alternating draw orders. Additional checks covered procedural vertex colors, dynamically added diffuse textures, texture move state, debug drawing and depth-only drawing without changes to texture bindings. No GL errors occurred.
+
+[TEA-20] was verified on 2026-12-26 in a Linux Debug build on a virtual X11 display. The sample editor handled native window resizing and a window-manager close event. A fixture using the editor frame loop checked Scene resize, collapse and restore, camera aspect ratio, framebuffer colour and depth, the gizmo Scale control, directional and spot shadow maps, and pixels from textured, untextured and missing-texture materials.
+
 ---
 
 ## 3. Audit, feature by feature
@@ -171,7 +199,7 @@ Each area starts with an overview table. Click an ID to jump to the issue.
 | [REN-01](#ren-01) | GL objects can be copied, and each copy deletes the same GPU object | 🔴 High | [F-04](#f-04) | ✅ Done |
 | [REN-02](#ren-02) | There is no renderer; a frame is assembled in four places | 🔴 High | [F-05](#f-05) | Open |
 | [REN-03](#ren-03) | Face culling and blending are never enabled | 🟠 Medium | [F-28](#f-28) | Open |
-| [REN-04](#ren-04) | Scene framebuffer: resize glitch, zero-size viewport, no anti-aliasing | 🟠 Medium | [F-23](#f-23) | Open |
+| [REN-04](#ren-04) | Scene framebuffer: resize glitch, zero-size viewport, no anti-aliasing | 🟠 Medium | [TEA-20], [F-23](#f-23) | ◐ Partly done |
 | [REN-05](#ren-05) | No linear workflow (gamma) | 🟠 Medium | [F-22](#f-22) | Open |
 | [REN-06](#ren-06) | The vertex format carries more than twice the data that is used | 🟠 Medium | [F-30](#f-30) | Open |
 | [REN-07](#ren-07) | OpenGL errors are invisible | 🟠 Medium | [F-03](#f-03) | Open |
@@ -252,20 +280,23 @@ Every rendering feature in the roadmap (debug views, post-processing, transparen
 
 | Severity | Tags | Resolved by | Status |
 |---|---|---|---|
-| 🟠 Medium | `bug` `robustness` | [F-23](#f-23) | Open |
+| 🟠 Medium | `bug` `robustness` | [TEA-20], [F-23](#f-23) | ◐ Partly done |
 
-🧪 **Verified by running** (aspect ratio only)
+🧪 **Verified by running** (resize, collapse and restore in the Linux editor)
 
-**What is wrong**
+**Fixed in [TEA-20].**
 
-- `UpdateViewport` ([`ApplicationWindow.cpp:139`](../Teapot/src/Scene/ApplicationWindow.cpp#L139)) clears first and resizes last. When the panel size changes, new storage is allocated *after* the clear, so that frame is drawn over uninitialised colour and depth.
-- A collapsed or very small Scene panel has height 0. The aspect ratio at [`Camera.h:154`](../Teapot/src/Camera/Camera.h#L154) becomes `width / 0`, which is infinity; the projection degenerates and the framebuffer is incomplete. If width is also 0 the result is NaN, which fails the `assert` at the top of `glm::perspective`. Asserts are active in Release too (BLD-03).
+- The Scene panel keeps its last valid viewport size while collapsed or too small. The resize event reaches the camera only when both dimensions are positive. See [`ApplicationWindow.cpp:104`](../Teapot/src/Scene/ApplicationWindow.cpp#L104).
+- `UpdateViewport` resizes the colour and depth attachments before setting the viewport and clearing them. See [`ApplicationWindow.cpp:143`](../Teapot/src/Scene/ApplicationWindow.cpp#L143).
+
+**Still open**
+
 - The colour buffer is 8-bit `GL_RGB` without multisampling ([`FrameBuffer.cpp:14`](../Teapot/src/Renderer/FrameBuffer.cpp#L14)), so edges are jagged.
-- `RescaleFrameBuffer` assumes the caller has already bound the framebuffer.
+- `RescaleFrameBuffer` relies on the caller to bind the framebuffer.
 
 > 💡 **Concept.** Framebuffer attachments are textures with a fixed size. Resizing means allocating them again, after which their contents are undefined.
 
-**Simplest fix.** Resize, then set the viewport, then clear. Skip rendering when either dimension is 0. Make `RescaleFrameBuffer` bind its own framebuffer.
+**Next step.** Add multisampling in [F-23](#f-23) and review how the resize path binds the framebuffer.
 
 <a id="ren-05"></a>
 ## REN-05 — No linear workflow (gamma)
@@ -331,7 +362,7 @@ In [`Texture.cpp:22`](../Teapot/src/Renderer/Texture.cpp#L22):
 
 1. There is no `glPixelStorei(GL_UNPACK_ALIGNMENT, 1)`. OpenGL assumes each pixel row starts on a 4-byte boundary. An RGB or single-channel image whose row length in bytes is not a multiple of 4 is read skewed, and the read runs past the end of the buffer.
 2. A two-channel image (grey plus alpha) leaves `format` at 0, which is a GL error and an empty texture.
-3. A failed load prints a message but leaves a texture object with no storage, which is then bound as if valid. It samples as black.
+3. A failed load prints a message but leaves a texture object with no storage, which is then bound as if valid. It samples as black. ✅ Fixed in M0 step 5: failed image decoding leaves id 0, and the mesh uses its base color when no diffuse map loaded successfully. The other upload defects remain open.
 
 Also, `stbi_set_flip_vertically_on_load(true)` is a global switch that is set again on every load.
 
@@ -410,7 +441,7 @@ Also, `stbi_set_flip_vertically_on_load(true)` is a global switch that is set ag
 
 - The vertex shader computes `transpose(inverse(model))` for every vertex ([`MaterialShader.shader:28`](../Teapot/shaders/MaterialShader.shader#L28)): a 4×4 inverse per vertex.
 - `Light::RunShader` builds about 25 uniform-name strings with `std::format` every frame ([`Light.cpp:21`](../Teapot/src/Light/Light.cpp#L21)). Each is a heap allocation followed by a hash-map lookup ([`Shader.cpp:93`](../Teapot/src/Shader/Shader.cpp#L93)), and the lookup function searches the map twice.
-- Each light function samples the same texture three times ([`MaterialShader.shader:167`](../Teapot/shaders/MaterialShader.shader#L167)).
+- Each light function originally sampled the same texture three times. ✅ Since M0 step 5, [`MaterialShader.shader`](../Teapot/shaders/MaterialShader.shader) computes albedo once in `main` and passes it to the light functions. The other costs remain open.
 
 > 💡 **Concept.** Work can run per frame, per object, per vertex or per pixel. Move each calculation to the cheapest level that still gives the right answer.
 
@@ -656,14 +687,14 @@ In `ShadowCalculation` ([`MaterialShader.shader:283`](../Teapot/shaders/Material
 **What is wrong**
 
 - Every shadow light owns a 4096×4096 depth texture ([`ShadowMapping.h:33`](../Teapot/src/Shadow/ShadowMapping.h#L33)), roughly 64 MB each, with no way to change the resolution.
-- Every model is drawn once per light per frame, with its material textures bound and a sampler uniform set on the depth shader ([`Renderer.cpp:59`](../Teapot/src/Renderer/Renderer.cpp#L59)); nothing is culled.
+- Every model is drawn once per light per frame; nothing is culled. Material textures and sampler uniforms were also sent to the depth shader. ✅ Since M0 step 5, [`ModelHandler::DrawShadowCasters`](../Teapot/src/Models/Model/ModelHandler.cpp) calls [`Renderer::DrawGeometry`](../Teapot/src/Renderer/Renderer.cpp), which only binds the vertex array and draws.
 - There is no framebuffer completeness check, and the GL objects are never freed (REN-01; ✅ freed since M0 step 3).
 
 The README screenshot reports 48.9 ms per frame (20 FPS) for a small scene. The cause was not measured. Three full passes over unculled high-polygon models is the first thing to check, once a stats panel exists (F-20).
 
 > 💡 **Concept.** A depth-only pass needs positions and nothing else.
 
-**Simplest fix.** Add a `DrawDepthOnly()` to the mesh that binds the vertex array and draws. Default to 2048². Free the GL objects in the destructor (✅ done in M0 step 3).
+**Simplest fix.** Add a `DrawDepthOnly()` to the mesh that binds the vertex array and draws (✅ implemented as `DrawGeometry()` in M0 step 5, also used by debug drawing). Default to 2048². Free the GL objects in the destructor (✅ done in M0 step 3).
 
 ### 3.5 Camera and input
 
@@ -784,7 +815,7 @@ The README screenshot reports 48.9 ms per frame (20 FPS) for a small scene. The 
 
 | ID | Issue | Severity | Resolved by | Status |
 |---|---|---|---|---|
-| [MDL-01](#mdl-01) | Imported meshes without a diffuse texture render black | 🔴 High | [F-08](#f-08) | Open |
+| [MDL-01](#mdl-01) | Imported meshes without a diffuse texture render black | 🔴 High | [F-08](#f-08) | ✅ Done |
 | [MDL-02](#mdl-02) | The same texture is loaded once per mesh | 🟠 Medium | [F-04](#f-04) | Open |
 | [MDL-03](#mdl-03) | Import ignores node transforms, missing normals and most maps | 🟠 Medium | [F-31](#f-31), [F-25](#f-25) | Open |
 | [MDL-04](#mdl-04) | Path handling assumes `/` and the working directory | 🟠 Medium | [F-04](#f-04) | Open |
@@ -797,7 +828,9 @@ The README screenshot reports 48.9 ms per frame (20 FPS) for a small scene. The 
 
 | Severity | Tags | Resolved by | Status |
 |---|---|---|---|
-| 🔴 High | `bug` `correctness` | [F-08](#f-08) | Open |
+| 🔴 High | `bug` `correctness` | [F-08](#f-08) | ✅ Done 2026-12-08 · M0 step 5 |
+
+🧪 **Verified by running**
 
 **What is wrong**
 
@@ -808,6 +841,8 @@ The README screenshot reports 48.9 ms per frame (20 FPS) for a small scene. The 
 > 💡 **Concept.** A material describes a surface: a base colour, optionally multiplied by a texture. The meshes of one model can have different materials.
 
 **Simplest fix.** For each mesh store a `baseColor` (read `AI_MATKEY_COLOR_DIFFUSE`) and a `hasDiffuseMap` flag, and set both as uniforms before drawing that mesh. In the shader: albedo = base colour × (texture if present, else 1).
+
+✅ **Status.** Done on 2026-12-08, M0 step 5. [`Model::ProcessMesh`](../Teapot/src/Models/Model/Model.cpp) reads the imported material's diffuse color, with white as the fallback when the property is absent. [`Renderer`](../Teapot/src/Renderer/Renderer.h) stores the base color and derives its diffuse-map flag from its own successfully loaded textures, updating the flag when a texture is added. Each material draw sets both uniforms. The model-wide `hasTexture` flag is removed. [`MaterialShader.shader`](../Teapot/shaders/MaterialShader.shader) computes base color × optional diffuse texture once and uses it for all three light types, preserving the existing vertex tint. Procedural meshes default to white base color, so their vertex colors remain unchanged. Failed image decoding leaves [`Texture`](../Teapot/src/Renderer/Texture.cpp) unloaded, allowing the same color fallback. Shadow and debug passes use geometry-only drawing and do not upload material uniforms. Pixel readback verified a mixed-material OBJ, draw-order independence, missing files, intentionally black materials and procedural colors. The rest of F-08 remains open.
 
 <a id="mdl-02"></a>
 ## MDL-02 — The same texture is loaded once per mesh
@@ -1156,7 +1191,7 @@ Shapes are constructed in two places with different arguments.
 - Three events exist: window close, viewport resized and gizmo settings.
 - Keyboard, mouse buttons, cursor, scroll and OS-window resize are still polled or not handled; only one GLFW callback is registered ([`ApplicationWindow.cpp:41`](../Teapot/src/Scene/ApplicationWindow.cpp#L41)).
 
-**Simplest fix.** F-02 is the natural next step of TEA-20.
+**Simplest fix.** Build on the observer events recorded in [TEA-20]. [TEA-24] covers the Scene viewport routing slice of [F-02](#f-02).
 
 <a id="evt-02"></a>
 ## EVT-02 — Event design choices to settle, and machinery to remove
@@ -1396,7 +1431,7 @@ Sizes are rough guides, not estimates:
 | [F-05](#f-05) | `SceneRenderer` with explicit passes | L | M3 | REN-02 | Open |
 | [F-06](#f-06) | Scene as a plain list of objects | L | M5 | MDL-05, MDL-06, SCN-04, APP-02 | Open |
 | [F-07](#f-07) | Engine and editor split | L | M5 | EDT-01, EDT-03, APP-02, APP-03 | Open |
-| [F-08](#f-08) | Materials | M | M3 | MDL-01, MDL-07, LGT-04 | Open |
+| [F-08](#f-08) | Materials | M | M3 | MDL-01, MDL-07, LGT-04 | ◐ Partly done |
 | [F-09](#f-09) | Scene format version 2 | M | M5 | SHP-01, SCN-01, SCN-02, SCN-03, LGT-03 | Open |
 | [F-10](#f-10) | Warnings, tests and CI | M | M1 | BLD-03 | Open |
 | [F-11](#f-11) | Dependency and repository cleanup | S | M1 | BLD-01, BLD-02, BLD-04 | Open |
@@ -1448,7 +1483,7 @@ Sizes are rough guides, not estimates:
 - Complete the key table.
 - Deliver events to the UI first and the camera second.
 
-This continues TEA-20 and is the moment to settle the event design (EVT-02).
+The observer foundation is recorded in [TEA-20]. [TEA-24] covers Scene viewport routing. The broader input roadmap and the event design in [EVT-02](#evt-02) are open.
 
 **You learn.** Polling versus events, edge detection, and routing an event to one consumer.
 
@@ -1533,13 +1568,17 @@ This continues TEA-20 and is the moment to settle the event design (EVT-02).
 
 | Labels | Size | Closes | Milestone | Status |
 |---|---|---|---|---|
-| `rendering` `architecture` | M | [MDL-01](#mdl-01), [MDL-07](#mdl-07), [LGT-04](#lgt-04) | M3 | Open |
+| `rendering` `architecture` | M | [MDL-01](#mdl-01), [MDL-07](#mdl-07), [LGT-04](#lgt-04) | M3 | ◐ Partly done |
 
 **Build.**
 
 - A `Material` struct: base colour, shininess, and pointers to diffuse, specular and normal textures.
 - One per mesh, filled from the imported file's material.
 - A function `BindMaterial(material, shader)` sets the uniforms and texture units.
+
+**Progress.** M0 step 5 completed per-mesh imported base color and optional diffuse-map handling, closing MDL-01. A standalone `Material` struct, per-material shininess/specular/normal maps and moving object tint out of vertex data remain open.
+
+**Notion.** The import fix is recorded in [TEA-20]. Editable per-object material properties and tint are tracked in [TEA-4].
 
 **You learn.** What a material is, and how per-object data reaches a shader.
 
@@ -1799,7 +1838,7 @@ A class per command is not needed at first.
 **Build.**
 
 - Render into a multisampled framebuffer and resolve it with `glBlitFramebuffer` into the texture shown in the panel.
-- Fix the resize order and the zero-size guard in the same change.
+- Carry the resize order and zero-size guard from [TEA-20] into the multisampled path.
 
 **You learn.** Multisampling and framebuffer blits.
 
@@ -2052,7 +2091,7 @@ The order follows the engine's character: stabilise, lay foundations, then make 
 
 | Milestone | Contents | Result | Status |
 |---|---|---|---|
-| **M0 Stabilise** | The [fix-first](#fix-first) list in section 1. This includes steps 1 to 3 of [F-24](#f-24). | Shadows and lights are correct, there is no undefined behaviour in normal use, and save/load is faithful. | 🔄 In progress: 4 of 9 steps done |
+| **M0 Stabilise** | The [fix-first](#fix-first) list in section 1. This includes steps 1 to 3 of [F-24](#f-24). | Shadows and lights are correct, there is no undefined behaviour in normal use, and save/load is faithful. | 🔄 In progress: 5 of 9 steps done |
 | **M1 Foundations** | [F-00](#f-00), [F-01](#f-01), [F-02](#f-02), [F-03](#f-03), [F-04](#f-04), [F-10](#f-10), [F-11](#f-11) | Time, input, logging and ownership are solid; the build is clean and tested. | Not started |
 | **M2 First signature features** | [F-34](#f-34), [F-33](#f-33), [F-20](#f-20), [F-12](#f-12) | Shaders reload live, intermediate values can be viewed, frame cost is measured, and the camera is comfortable. | Not started |
 | **M3 Render structure** | [F-05](#f-05), [F-08](#f-08), [F-22](#f-22), [F-23](#f-23) | One renderer with explicit passes, real materials, correct colour, smooth edges. | Not started |

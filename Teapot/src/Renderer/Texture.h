@@ -12,7 +12,7 @@ namespace Teapot
 	class Texture
 	{
 	public:
-		GLuint ID;
+		GLuint ID{};
 		std::string type{};
 		std::string path{};
 		GLuint unit;
@@ -26,6 +26,7 @@ namespace Teapot
 		Texture& operator=(Texture&& other) noexcept;
 
 		void TexUnit(Shader& shader) const;
+		bool IsLoaded() const { return ID != 0; }
 		void Bind() const;
 		void Unbind() const;
 		void Delete() const;
