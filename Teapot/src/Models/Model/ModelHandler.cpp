@@ -14,16 +14,32 @@ namespace Teapot
 	{
 		if (light.IsShadowActive())
 		{
-			for (const auto& shadow : light.GetShadows())
+			// Each shadow camera is built from its light's values as they are this frame.
+			for (const auto& directionalLight : light.GetDirectionalLights())
 			{
-				shadow->RenderShadow();
-				for (const auto& model : *models)
-				{
-					m_shaderDepthBasic.SetUniformMat4f("model", model->objModel);
-					model->Draw(m_shaderDepthBasic);
-				}
-				shadow->UnbindShadow();
+				Shadow& shadow = light.GetShadow(directionalLight.shadowIndex);
+				shadow.RenderDirectionalShadow(directionalLight.direction);
+				DrawShadowCasters();
+				shadow.UnbindShadow();
 			}
+
+			for (const auto& spotLight : light.GetSpotLights())
+			{
+				Shadow& shadow = light.GetShadow(spotLight.shadowIndex);
+				shadow.RenderSpotShadow(spotLight.position, spotLight.direction, spotLight.outerCutOff);
+				DrawShadowCasters();
+				shadow.UnbindShadow();
+			}
+		}
+	}
+
+	void ModelHandler::DrawShadowCasters()
+	{
+		for (const auto& model : *models)
+		{
+			m_shaderDepthBasic.SetUniformMat4f("model", model->objModel);
+			for (const auto& mesh : model->meshes)
+				mesh->DrawGeometry();
 		}
 	}
 
@@ -34,7 +50,6 @@ namespace Teapot
 		for (const auto& model : *models)
 		{
 			m_shader.SetUniformMat4f("model", model->objModel);
-			m_shader.SetUniform1i("hasTexture", model->hasTexture);
 			model->Draw(m_shader);
 		}
 	}

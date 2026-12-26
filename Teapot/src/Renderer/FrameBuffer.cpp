@@ -3,6 +3,8 @@
 namespace Teapot
 {
 	FrameBuffer::FrameBuffer(int width, int height)
+		: m_width(width)
+		, m_height(height)
 	{
 		glGenFramebuffers(1, &m_fbo);
 		glBindFramebuffer(GL_FRAMEBUFFER, m_fbo);
@@ -39,8 +41,12 @@ namespace Teapot
 		return m_texture;
 	}
 
-	void FrameBuffer::RescaleFrameBuffer(int width, int height) const
+	void FrameBuffer::RescaleFrameBuffer(int width, int height)
 	{
+		if (width == m_width && height == m_height) { return; }
+		m_width = width;
+		m_height = height;
+
 		glBindTexture(GL_TEXTURE_2D, m_texture);
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);

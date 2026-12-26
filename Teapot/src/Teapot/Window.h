@@ -49,8 +49,6 @@ namespace Teapot
 		}
 
 		virtual void* GetNativeWindow() const = 0;
-		virtual unsigned int& GetWidthRef() = 0;
-		virtual unsigned int& GetHeightRef() = 0;
 
 	public:
 		std::unique_ptr <FrameBuffer> sceneBuffer;

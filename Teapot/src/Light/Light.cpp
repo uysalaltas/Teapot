@@ -1,5 +1,7 @@
 #include "Light.h"
+#include "Renderer/TextureUnits.h"
 #include <glm/gtx/string_cast.hpp>
+#include <stdexcept>
 
 namespace Teapot
 {
@@ -22,11 +24,11 @@ namespace Teapot
 		m_shader.SetUniform1i("directionalLightCount", directionalLightCount);
 		for (int i = 0; i < directionalLightCount; i++)
 		{
-			m_shader.SetUniformVec3f(std::format("dirLights[{}].position" , i), mv_directionalLights[i].position );
 			m_shader.SetUniformVec3f(std::format("dirLights[{}].direction", i), mv_directionalLights[i].direction);
 			m_shader.SetUniformVec3f(std::format("dirLights[{}].ambient"  , i), mv_directionalLights[i].ambient  );
 			m_shader.SetUniformVec3f(std::format("dirLights[{}].diffuse"  , i), mv_directionalLights[i].diffuse  );
 			m_shader.SetUniformVec3f(std::format("dirLights[{}].specular" , i), mv_directionalLights[i].specular );
+			m_shader.SetUniform1i(std::format("dirLights[{}].shadowIndex", i), mv_directionalLights[i].shadowIndex);
 		}
 
 		auto pointLightCount = mv_pointLights.size();
@@ -56,6 +58,7 @@ namespace Teapot
 			m_shader.SetUniform1f(std::format("spotLights[{}].quadratic"  , i), mv_spotLights[i].quadratic  );
 			m_shader.SetUniform1f(std::format("spotLights[{}].cutOff"     , i), mv_spotLights[i].cutOff     );
 			m_shader.SetUniform1f(std::format("spotLights[{}].outerCutOff", i), mv_spotLights[i].outerCutOff);
+			m_shader.SetUniform1i(std::format("spotLights[{}].shadowIndex", i), mv_spotLights[i].shadowIndex);
 		}
 
 		m_shader.SetUniformMat4f("view"      , Teapot::SceneContext::Get().GetCamera().GetViewMatrix());
@@ -65,20 +68,30 @@ namespace Teapot
 		for (int i = 0; i < mv_shadows.size(); i++)
 		{
 			m_shader.SetUniformMat4f(std::format("lightSpaceMatrix[{}]", i), mv_shadows[i]->GetLightSpaceMatrix());
-			mv_shadows[i]->BindShadow();
+			const auto textureUnit = TextureUnits::ShadowFirst + i;
+			m_shader.SetUniform1i(std::format("shadowMaps.map{}", i), textureUnit);
+			mv_shadows[i]->BindShadow(textureUnit);
 		}
 	}
 
 	void Light::CreateDirectionalLight(const DirectionalLight& directionalLight)
 	{
+		if (mv_shadows.size() >= TextureUnits::ShadowCount)
+			throw std::length_error("The material shader supports at most two shadow maps");
+
 		mv_directionalLights.push_back(directionalLight);
-		mv_shadows.push_back(std::make_unique<Teapot::Shadow>(m_shader, m_shaderDepthBasic, mv_directionalLights.back().position, Shadow::RenderType::Ortho));
+		mv_directionalLights.back().shadowIndex = static_cast<int>(mv_shadows.size());
+		mv_shadows.push_back(std::make_unique<Teapot::Shadow>(m_shaderDepthBasic));
 	}
 
 	void Light::CreateSpotLight(const SpotLight& spotLight)
 	{
+		if (mv_shadows.size() >= TextureUnits::ShadowCount)
+			throw std::length_error("The material shader supports at most two shadow maps");
+
 		mv_spotLights.push_back(spotLight);
-		mv_shadows.push_back(std::make_unique<Teapot::Shadow>(m_shader, m_shaderDepthBasic, mv_spotLights.back().position, Shadow::RenderType::Perspective));
+		mv_spotLights.back().shadowIndex = static_cast<int>(mv_shadows.size());
+		mv_shadows.push_back(std::make_unique<Teapot::Shadow>(m_shaderDepthBasic));
 	}
 
 	void Light::CreatePointLight(const PointLight& pointLight)
@@ -107,7 +120,6 @@ namespace Teapot
 		{
 			auto title = std::format("Directional Light {}", i);
 			ImGui::Begin(title.c_str(), nullptr, 0);
-			ImGui::SliderFloat3("Light Position" , &mv_directionalLights[i].position[0] , -10.0f, 10.0f);
 			ImGui::SliderFloat3("Light Direction", &mv_directionalLights[i].direction[0], -1.0f , 1.0f);
 			ImGui::SliderFloat("Ambient ", &mv_directionalLights[i].ambient[0] , 0.0f, 1.0f);
 			ImGui::SliderFloat("Specular", &mv_directionalLights[i].specular[0], 0.0f, 1.0f);

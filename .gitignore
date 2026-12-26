@@ -1,5 +1,6 @@
 [Bb]in/
 [Bb]in-int/
+.cache/
 
 *.sln
 *.vcxproj

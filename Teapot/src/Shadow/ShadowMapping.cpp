@@ -22,6 +22,14 @@ namespace Teapot
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
 
+	ShadowMapping::~ShadowMapping()
+	{
+		glDeleteFramebuffers(1, &depthMapFBO);
+		glDeleteTextures(1, &depthMapTexture);
+		glDeleteVertexArrays(1, &quadVAO); // 0 unless DebugShadow was used; deleting 0 is ignored
+		glDeleteBuffers(1, &quadVBO);
+	}
+
 	void ShadowMapping::RenderShadow(Shader& shader, const glm::mat4& lightSpaceMatrix) const
 	{
 		glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -34,9 +42,9 @@ namespace Teapot
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
-	void ShadowMapping::BindTexture() const
+	void ShadowMapping::BindTexture(unsigned int textureUnit) const
 	{
-		glActiveTexture(GL_TEXTURE0 + depthMapTexture);
+		glActiveTexture(GL_TEXTURE0 + textureUnit);
 		glBindTexture(GL_TEXTURE_2D, depthMapTexture);
 	}
 

@@ -20,6 +20,8 @@ namespace Teapot
 	public:
 		explicit Shader(const std::string& filepath);
 		~Shader();
+		Shader(const Shader&) = delete;
+		Shader& operator=(const Shader&) = delete;
 
 		void Bind() const;
 		void Unbind() const;

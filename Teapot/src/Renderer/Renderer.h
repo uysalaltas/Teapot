@@ -16,18 +16,22 @@ namespace Teapot
 		Renderer(
 			std::vector<Teapot::Vertex>&& vertices,
 			std::vector<GLuint>&& indices, 
-			std::vector<Teapot::Texture>&& textures
+			std::vector<Teapot::Texture>&& textures,
+			const glm::vec3& baseColor = glm::vec3(1.0f)
 		);
 
 		void Clear() const;
 		void DrawShape(uint8_t renderType) const;
 		void DrawTriangle(Teapot::Shader& shader) const;
-		void PushTexture(const Texture& texture);
+		void DrawGeometry() const;
+		void PushTexture(Texture&& texture);
 
 	private:
 		std::vector<Teapot::Vertex> mv_vertices;
 		std::vector<GLuint> mv_indices;
 		std::vector<Teapot::Texture> mv_textures;
+		glm::vec3 m_baseColor;
+		bool m_hasDiffuseMap{};
 
 		VertexArray m_va;
 		std::unique_ptr<Teapot::VertexBuffer> mp_vb;

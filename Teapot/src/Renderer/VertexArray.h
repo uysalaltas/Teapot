@@ -10,6 +10,8 @@ namespace Teapot
 	public:
 		VertexArray();
 		~VertexArray();
+		VertexArray(const VertexArray&) = delete;
+		VertexArray& operator=(const VertexArray&) = delete;
 
 		void AddBuffer(const VertexBuffer& vb, GLuint layout, GLuint numComponents, GLsizeiptr stride, const void* offset) const;
 		void Bind() const;

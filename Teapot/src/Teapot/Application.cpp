@@ -25,6 +25,8 @@ namespace Teapot
 
 		mp_windowUI = std::make_unique<Teapot::WindowControlUI>();
 		mp_modelReader = std::make_unique<Teapot::ModelReader>(mp_modelHandler, mp_debugModelHandler);
+
+		m_EvWindowClose.Subscribe([this](const WindowCloseData&) { m_running = false; });
 	}
 
 	Application::~Application()	

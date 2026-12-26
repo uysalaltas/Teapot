@@ -32,7 +32,6 @@ namespace Teapot
 		std::string name{};
 		ModelType modelType{};
 		std::string path{};
-		bool hasTexture{};
 		Shapes::ShapeObjects shapeObjectType{};
 
 		glm::mat4 objModel{ glm::mat4(1.0f) };
